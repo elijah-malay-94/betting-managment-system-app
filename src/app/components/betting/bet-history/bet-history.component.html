@@ -1,0 +1,320 @@
+<!-- Intestazione Pagina con Particelle -->
+<section class="page-header bg-gradient text-white py-5">
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  <div class="container fade-in">
+    <div class="row align-items-center">
+      <div class="col-md-8 slide-in-left">
+        <h1 class="display-5 fw-bold mb-2 neon-text">
+          <i class="bi bi-clock-history me-3 icon-bounce"></i>Storico Scommesse
+        </h1>
+        <p class="lead mb-0">Storico completo di tutte le scommesse piazzate su tutti i conti</p>
+        <div class="mt-3">
+          <span class="badge bg-success me-2 glow">
+            <i class="bi bi-check-circle me-1"></i>{{ stats.wonBets }} Vinte
+          </span>
+          <span class="badge bg-danger me-2 glow">
+            <i class="bi bi-x-circle me-1"></i>{{ stats.lostBets }} Perse
+          </span>
+          <span class="badge bg-warning glow">
+            <i class="bi bi-hourglass-split me-1"></i>{{ stats.pendingBets }} In Attesa
+          </span>
+        </div>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0 slide-in-right">
+        <button class="btn btn-light btn-lg shine" (click)="exportToCSV()">
+          <i class="bi bi-download me-2"></i>Esporta CSV
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sezione Statistiche -->
+<section class="py-5">
+  <div class="container">
+    <app-loading-skeleton *ngIf="isLoading" type="stat" [count]="4"></app-loading-skeleton>
+
+    <div class="row g-4 mb-4" *ngIf="!isLoading">
+      <div class="col-md-3 fade-in" style="animation-delay: 0.1s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-list-check text-primary display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number">{{ stats.totalBets }}</h3>
+            <p class="text-muted mb-0">Totale Scommesse</p>
+            <small class="text-muted">Di sempre</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 fade-in" style="animation-delay: 0.2s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-trophy text-warning display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number text-warning">{{ stats.winRate.toFixed(1) }}%</h3>
+            <p class="text-muted mb-0">Tasso Vincita</p>
+            <small class="text-success">{{ stats.wonBets }} vittorie</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 fade-in" style="animation-delay: 0.3s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-cash-stack text-info display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number text-info">€{{ stats.totalStaked.toFixed(2) }}</h3>
+            <p class="text-muted mb-0">Totale Puntato</p>
+            <small class="text-muted">Investimento</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 fade-in" style="animation-delay: 0.4s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-graph-up-arrow display-4 float"
+               [ngClass]="stats.netProfit >= 0 ? 'text-success' : 'text-danger'"></i>
+            <h3 class="mt-3 mb-1 stat-number"
+                [ngClass]="stats.netProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ stats.netProfit >= 0 ? '+' : '' }}€{{ stats.netProfit.toFixed(2) }}
+            </h3>
+            <p class="text-muted mb-0">Profitto Netto</p>
+            <small [ngClass]="stats.netProfit >= 0 ? 'text-success' : 'text-danger'">
+              Ritorni: €{{ stats.totalReturns.toFixed(2) }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sezione Filtri -->
+<section class="py-3 bg-dark-subtle">
+  <div class="container">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label text-white small mb-1">
+          <i class="bi bi-search me-1"></i>Cerca
+        </label>
+        <input type="text" class="form-control bg-dark text-white border-primary"
+          [(ngModel)]="searchQuery" (ngModelChange)="applyFilters()"
+          placeholder="Evento, tipo scommessa, conto...">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label text-white small mb-1">
+          <i class="bi bi-funnel me-1"></i>Stato
+        </label>
+        <select class="form-select bg-dark text-white border-primary"
+          [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+          <option value="all">Tutti gli Stati</option>
+          <option value="won">Vinta</option>
+          <option value="lost">Persa</option>
+          <option value="pending">In Attesa</option>
+          <option value="void">Annullata</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label text-white small mb-1">
+          <i class="bi bi-trophy me-1"></i>Sport
+        </label>
+        <select class="form-select bg-dark text-white border-primary"
+          [(ngModel)]="selectedSport" (ngModelChange)="applyFilters()">
+          <option value="all">Tutti gli Sport</option>
+          <option value="Football">Calcio</option>
+          <option value="Basketball">Basket</option>
+          <option value="Tennis">Tennis</option>
+          <option value="Baseball">Baseball</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label text-white small mb-1">
+          <i class="bi bi-wallet2 me-1"></i>Conto
+        </label>
+        <select class="form-select bg-dark text-white border-primary"
+          [(ngModel)]="selectedAccount" (ngModelChange)="applyFilters()">
+          <option value="all">Tutti i Conti</option>
+          <option value="Bet365">Bet365</option>
+          <option value="1xBet">1xBet</option>
+          <option value="Betway">Betway</option>
+          <option value="William Hill">William Hill</option>
+          <option value="Pinnacle">Pinnacle</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label text-white small mb-1">
+          <i class="bi bi-calendar me-1"></i>Periodo
+        </label>
+        <select class="form-select bg-dark text-white border-primary" [(ngModel)]="dateRange">
+          <option value="today">Oggi</option>
+          <option value="7days">Ultimi 7 Giorni</option>
+          <option value="30days">Ultimi 30 Giorni</option>
+          <option value="all">Di Sempre</option>
+        </select>
+      </div>
+
+      <div class="col-md-1">
+        <button class="btn btn-outline-light w-100" (click)="clearFilters()" title="Cancella Filtri">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-3 text-center">
+      <small class="text-muted">
+        Visualizzazione di {{ displayedBets.length }} su {{ filteredBets.length }} scommesse
+        <span *ngIf="searchQuery || selectedStatus !== 'all' || selectedSport !== 'all' || selectedAccount !== 'all'">
+          (filtrate da {{ allBets.length }} totali)
+        </span>
+      </small>
+    </div>
+  </div>
+</section>
+
+<!-- Tabella Storico Scommesse -->
+<section class="py-4">
+  <div class="container">
+    <app-loading-skeleton *ngIf="isLoading" type="table" [count]="10"></app-loading-skeleton>
+
+    <div class="card border-0 shadow-sm" *ngIf="!isLoading && displayedBets.length > 0">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-dark mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Evento</th>
+                <th>Sport</th>
+                <th>Tipo Scommessa</th>
+                <th>Quote</th>
+                <th>Puntata</th>
+                <th>Ritorno</th>
+                <th>Conto</th>
+                <th>Stato</th>
+                <th>Data</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let bet of displayedBets" class="bet-row">
+                <td><code class="bet-id">{{ bet.id }}</code></td>
+                <td>
+                  <div>
+                    <strong>{{ bet.event }}</strong>
+                    <br>
+                    <small class="text-muted">
+                      <i class="bi bi-bookmark me-1"></i>{{ bet.league }}
+                    </small>
+                  </div>
+                </td>
+                <td><span class="sport-badge">{{ getSportIcon(bet.sport) }} {{ bet.sport }}</span></td>
+                <td>{{ bet.betType }}</td>
+                <td><span class="badge bg-primary">{{ bet.odds }}</span></td>
+                <td>€{{ bet.stake.toFixed(2) }}</td>
+                <td>
+                  <span *ngIf="bet.status === 'won'" class="text-success fw-bold">
+                    +€{{ bet.actualWin.toFixed(2) }}
+                  </span>
+                  <span *ngIf="bet.status === 'lost'" class="text-danger fw-bold">
+                    -€{{ bet.stake.toFixed(2) }}
+                  </span>
+                  <span *ngIf="bet.status === 'pending'" class="text-warning">
+                    €{{ bet.potentialWin.toFixed(2) }}
+                  </span>
+                  <span *ngIf="bet.status === 'void'" class="text-muted">
+                    Annullata
+                  </span>
+                </td>
+                <td>
+                  <div>
+                    {{ bet.account }}
+                    <br>
+                    <code class="small">{{ bet.ipAddress }}</code>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="bet.statusClass">
+                    <i [class]="'bi ' + getStatusIcon(bet.status) + ' me-1'"></i>
+                    {{ bet.status | titlecase }}
+                  </span>
+                  <div *ngIf="bet.isLive" class="mt-1">
+                    <span class="badge badge-sm bg-info">
+                      <i class="bi bi-broadcast me-1"></i>In Diretta
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <small class="text-muted">
+                    <i class="bi bi-clock me-1"></i>{{ bet.placedAt }}
+                  </small>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-primary" (click)="viewBetDetails(bet)" title="Visualizza Dettagli">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-footer bg-dark border-0">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-muted small">
+            Pagina {{ currentPage }} di {{ totalPages }} ({{ totalItems }} scommesse)
+          </div>
+          <nav>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link bg-dark text-white" (click)="previousPage()">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+              </li>
+              <li class="page-item" *ngFor="let page of pages" [class.active]="page === currentPage">
+                <button class="page-link bg-dark text-white" (click)="goToPage(page)">{{ page }}</button>
+              </li>
+              <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <button class="page-link bg-dark text-white" (click)="nextPage()">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <app-empty-state
+      *ngIf="!isLoading && displayedBets.length === 0 && filteredBets.length === 0"
+      icon="bi-clock-history"
+      title="Nessuno Storico Scommesse"
+      message="Non hai ancora piazzato nessuna scommessa. Crea una strategia e inizia le scommesse automatizzate!">
+    </app-empty-state>
+
+    <app-empty-state
+      *ngIf="!isLoading && displayedBets.length === 0 && filteredBets.length === 0 && allBets.length > 0"
+      icon="bi-funnel"
+      title="Nessun Risultato Trovato"
+      message="Nessuna scommessa corrisponde ai filtri attuali. Prova a modificare i criteri di ricerca."
+      type="search">
+      <button class="btn btn-primary btn-lg mt-3" (click)="clearFilters()">
+        <i class="bi bi-x-circle me-2"></i>Cancella Tutti i Filtri
+      </button>
+    </app-empty-state>
+  </div>
+</section>

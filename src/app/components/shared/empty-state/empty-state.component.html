@@ -1,0 +1,15 @@
+<div class="empty-state" [ngClass]="'empty-state-' + type">
+  <div class="empty-state-icon">
+    <i [class]="icon"></i>
+  </div>
+  <h4 class="empty-state-title">{{ title }}</h4>
+  <p class="empty-state-message">{{ message }}</p>
+  
+  <ng-content></ng-content>
+  
+  <div class="empty-state-action" *ngIf="actionText">
+    <button class="btn btn-primary btn-lg">
+      <i [class]="actionIcon + ' me-2'"></i>{{ actionText }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,194 @@
+<!-- Statistiche Conti -->
+<section class="py-5">
+  <div class="container">
+    <app-loading-skeleton
+      *ngIf="isLoading"
+      type="stat"
+      [count]="4">
+    </app-loading-skeleton>
+
+    <div class="row g-4 mb-5" *ngIf="!isLoading">
+      <div class="col-md-3 fade-in" style="animation-delay: 0.1s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-wallet2 text-primary display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number">{{ stats.totalAccounts }}</h3>
+            <p class="text-muted mb-0">Totale Conti</p>
+            <small class="text-primary">
+              <i class="bi bi-shield-check me-1"></i>Tutti Crittografati
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 fade-in" style="animation-delay: 0.2s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-activity text-success display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number text-success">{{ stats.activeAccounts }}</h3>
+            <p class="text-muted mb-0">Sessioni Attive</p>
+            <small class="text-success">
+              <i class="bi bi-circle-fill me-1" style="font-size: 6px;"></i>Online
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 fade-in" style="animation-delay: 0.3s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-cash-stack text-info display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number text-info">€{{ stats.totalBalance.toFixed(2) }}</h3>
+            <p class="text-muted mb-0">Saldo Totale</p>
+            <small class="text-info">
+              <i class="bi bi-arrow-up me-1"></i>Su tutti i conti
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 fade-in" style="animation-delay: 0.4s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-graph-up-arrow text-success display-4 float"></i>
+            <h3 class="mt-3 mb-1 stat-number text-success">+€{{ stats.totalProfit.toFixed(2) }}</h3>
+            <p class="text-muted mb-0">Profitto Totale</p>
+            <small class="text-success">
+              <i class="bi bi-trophy me-1"></i>Di Sempre
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lista Conti -->
+<section class="py-4">
+  <div class="container">
+    <app-loading-skeleton
+      *ngIf="isLoading"
+      type="card"
+      [count]="3"
+      height="250px">
+    </app-loading-skeleton>
+
+    <div class="row g-4" *ngIf="!isLoading && accounts.length > 0">
+      <div class="col-lg-6" *ngFor="let account of accounts">
+        <div class="card border-0 shadow-sm account-card h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="d-flex align-items-center">
+                <div class="account-icon bg-{{ account.iconColor }} bg-opacity-10 p-3 rounded me-3">
+                  <i class="bi bi-bookmark-star text-{{ account.iconColor }} fs-3"></i>
+                </div>
+                <div>
+                  <h4 class="mb-1">{{ account.name }}</h4>
+                  <small class="text-muted">
+                    <i class="bi bi-person me-1"></i>{{ account.username }}
+                  </small>
+                </div>
+              </div>
+              <span class="badge" [ngClass]="getStatusBadgeClass(account.status)">
+                {{ account.status }}
+              </span>
+            </div>
+
+            <div class="balance-section mb-3">
+              <div class="row">
+                <div class="col-6">
+                  <small class="text-muted d-block">Saldo Attuale</small>
+                  <h3 class="mb-0">€{{ account.balance.toFixed(2) }}</h3>
+                  <small [ngClass]="account.change > 0 ? 'text-success' : 'text-danger'">
+                    <i [class]="account.change > 0 ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i>
+                    {{ account.change > 0 ? '+' : '' }}{{ account.change.toFixed(1) }}%
+                  </small>
+                </div>
+                <div class="col-6 text-end">
+                  <small class="text-muted d-block">Profitto Totale</small>
+                  <h4 class="mb-0" [ngClass]="account.profit > 0 ? 'text-success' : 'text-danger'">
+                    {{ account.profit > 0 ? '+' : '' }}€{{ account.profit.toFixed(2) }}
+                  </h4>
+                  <small class="text-muted">Tasso Vincita: {{ account.winRate }}%</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-4">
+                <div class="stat-box text-center">
+                  <i class="bi bi-hourglass-split text-warning"></i>
+                  <div class="fw-bold">{{ account.activeBets }}</div>
+                  <small class="text-muted">Scommesse Attive</small>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="stat-box text-center">
+                  <i class="bi bi-list-check text-info"></i>
+                  <div class="fw-bold">{{ account.totalBets }}</div>
+                  <small class="text-muted">Totale Scommesse</small>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="stat-box text-center">
+                  <i class="bi bi-router text-primary"></i>
+                  <div class="fw-bold"><code>{{ account.ipAddress }}</code></div>
+                  <small class="text-muted">IP Statico</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="session-info mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted">Stato Sessione:</small>
+                  <span [ngClass]="getSessionStatusColor(account.sessionStatus)" class="ms-2 fw-bold">
+                    <i class="bi bi-circle-fill me-1" style="font-size: 6px;"></i>
+                    {{ account.sessionStatus | titlecase }}
+                  </span>
+                </div>
+                <div>
+                  <small class="text-muted">Ultimo Accesso: {{ account.lastLogin }}</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-primary flex-grow-1" (click)="viewDetails(account)">
+                <i class="bi bi-eye me-1"></i>Dettagli
+              </button>
+              <button class="btn btn-sm btn-outline-info" (click)="refreshAccount(account)" title="Aggiorna">
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-warning" (click)="suspendAccount(account)" title="Sospendi">
+                <i class="bi bi-pause-circle"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteAccount(account)" title="Elimina">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-footer bg-dark-subtle border-0">
+            <small class="text-muted">
+              <i class="bi bi-calendar-plus me-1"></i>Aggiunto il: {{ account.created }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <app-empty-state
+      *ngIf="!isLoading && accounts.length === 0"
+      icon="bi-wallet2"
+      title="Nessun Conto Scommesse"
+      message="Non hai ancora aggiunto nessun conto scommesse. Aggiungi il tuo primo conto per iniziare le scommesse automatizzate con esecuzione parallela!">
+      <button class="btn btn-primary btn-lg mt-3" (click)="addAccount()">
+        <i class="bi bi-plus-circle me-2"></i>Aggiungi il Tuo Primo Conto
+      </button>
+    </app-empty-state>
+  </div>
+</section>
+
+<!-- Modale di Conferma -->
+<app-confirmation-modal></app-confirmation-modal>

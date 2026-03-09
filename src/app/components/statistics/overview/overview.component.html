@@ -1,0 +1,231 @@
+<!-- Intestazione Pagina con Particelle -->
+<section class="page-header bg-gradient text-white py-5">
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  <div class="container fade-in">
+    <div class="row align-items-center">
+      <div class="col-md-8 slide-in-left">
+        <h1 class="display-5 fw-bold mb-2 neon-text">
+          <i class="bi bi-graph-up-arrow me-3 icon-bounce"></i>Statistiche e Analisi
+        </h1>
+        <p class="lead mb-0">Metriche di performance complete e approfondimenti</p>
+        <div class="mt-3">
+          <span class="badge bg-success me-2 glow">
+            <i class="bi bi-trophy me-1"></i>{{ stats.winRate }}% Tasso Vincita
+          </span>
+          <span class="badge bg-info glow">
+            <i class="bi bi-graph-up me-1"></i>{{ stats.roi }}% ROI
+          </span>
+        </div>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0 slide-in-right">
+        <div class="btn-group">
+          <button class="btn btn-outline-light" [class.active]="selectedPeriod === '7days'" (click)="changePeriod('7days')">7G</button>
+          <button class="btn btn-outline-light" [class.active]="selectedPeriod === '30days'" (click)="changePeriod('30days')">30G</button>
+          <button class="btn btn-outline-light" [class.active]="selectedPeriod === '90days'" (click)="changePeriod('90days')">90G</button>
+          <button class="btn btn-outline-light" [class.active]="selectedPeriod === 'all'" (click)="changePeriod('all')">Tutto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Metriche Principali -->
+<section class="py-5">
+  <div class="container">
+    <app-loading-skeleton *ngIf="isLoading" type="stat" [count]="6"></app-loading-skeleton>
+
+    <div class="row g-4 mb-4" *ngIf="!isLoading">
+      <div class="col-md-4 col-lg-2 fade-in" style="animation-delay: 0.1s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-currency-euro text-success display-5 float"></i>
+            <h4 class="mt-2 mb-1 stat-number text-success">+€{{ stats.totalProfit.toFixed(0) }}</h4>
+            <p class="text-muted mb-0 small">Profitto Totale</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-2 fade-in" style="animation-delay: 0.2s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-list-check text-primary display-5 float"></i>
+            <h4 class="mt-2 mb-1 stat-number text-primary">{{ stats.totalBets }}</h4>
+            <p class="text-muted mb-0 small">Totale Scommesse</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-2 fade-in" style="animation-delay: 0.3s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-trophy text-warning display-5 float"></i>
+            <h4 class="mt-2 mb-1 stat-number text-warning">{{ stats.winRate }}%</h4>
+            <p class="text-muted mb-0 small">Tasso Vincita</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-2 fade-in" style="animation-delay: 0.4s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-graph-up text-info display-5 float"></i>
+            <h4 class="mt-2 mb-1 stat-number text-info">{{ stats.roi }}%</h4>
+            <p class="text-muted mb-0 small">ROI</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-2 fade-in" style="animation-delay: 0.5s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-arrow-up-circle text-success display-5 float"></i>
+            <h4 class="mt-2 mb-1 stat-number text-success">€{{ stats.bestDay }}</h4>
+            <p class="text-muted mb-0 small">Miglior Giorno</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-2 fade-in" style="animation-delay: 0.6s;">
+        <div class="card border-0 shadow-sm stat-card">
+          <div class="card-body text-center">
+            <i class="bi bi-fire text-danger display-5 float"></i>
+            <h4 class="mt-2 mb-1 stat-number text-danger">{{ stats.currentStreak }}</h4>
+            <p class="text-muted mb-0 small">Serie Vincente</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sezione Grafici -->
+<section class="py-4">
+  <div class="container">
+    <app-loading-skeleton *ngIf="isLoading" type="card" [count]="2" height="400px"></app-loading-skeleton>
+
+    <div class="row g-4 mb-4" *ngIf="!isLoading">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm chart-card">
+          <div class="card-header bg-dark-subtle border-0 py-3">
+            <h5 class="mb-0 text-white">
+              <i class="bi bi-graph-up me-2 text-primary"></i>Andamento Profitto Giornaliero
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas #profitChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm chart-card">
+          <div class="card-header bg-dark-subtle border-0 py-3">
+            <h5 class="mb-0 text-white">
+              <i class="bi bi-pie-chart me-2 text-success"></i>Scommesse per Sport
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas #sportChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4" *ngIf="!isLoading">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm chart-card">
+          <div class="card-header bg-dark-subtle border-0 py-3">
+            <h5 class="mb-0 text-white">
+              <i class="bi bi-bar-chart me-2 text-warning"></i>Tasso Vincita per Sport
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas #winRateChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm chart-card">
+          <div class="card-header bg-dark-subtle border-0 py-3">
+            <h5 class="mb-0 text-white">
+              <i class="bi bi-wallet2 me-2 text-info"></i>Redditività dei Conti
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas #accountChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tabella Dettaglio per Sport -->
+<section class="py-4 mb-5">
+  <div class="container">
+    <div class="card border-0 shadow-sm" *ngIf="!isLoading">
+      <div class="card-header bg-dark-subtle border-0 py-3">
+        <h5 class="mb-0 text-white">
+          <i class="bi bi-table me-2 text-primary"></i>Analisi Performance per Sport
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Sport</th>
+                <th>Totale Scommesse</th>
+                <th>Profitto</th>
+                <th>Tasso Vincita</th>
+                <th>Progresso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let sport of sportStats">
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="sport-color-indicator" [style.background-color]="sport.color"></div>
+                    <strong>{{ sport.sport }}</strong>
+                  </div>
+                </td>
+                <td>{{ sport.bets }}</td>
+                <td>
+                  <span class="fw-bold" [ngClass]="sport.profit >= 0 ? 'text-success' : 'text-danger'">
+                    {{ sport.profit >= 0 ? '+' : '' }}€{{ sport.profit.toFixed(2) }}
+                  </span>
+                </td>
+                <td>{{ sport.winRate }}%</td>
+                <td>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar" [style.width.%]="sport.winRate" [style.background-color]="sport.color"></div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

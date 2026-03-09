@@ -1,0 +1,79 @@
+.ip-card {
+  background: linear-gradient(135deg, rgba(26, 31, 58, 0.9) 0%, rgba(15, 19, 39, 0.9) 100%);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.6s ease both;
+}
+
+.ip-card.ip-active {
+  border-color: rgba(40, 167, 69, 0.5);
+  box-shadow: 0 0 20px rgba(40, 167, 69, 0.2);
+}
+
+.ip-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.ip-address-display {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+code {
+  font-family: 'Courier New', monospace;
+  letter-spacing: 1px;
+}
+
+/* Progress bar animation */
+.progress-bar {
+  transition: width 1s ease;
+}
+
+/* Network health icons pulse */
+.bi-speedometer2,
+.bi-lightning-charge-fill,
+.bi-arrow-down-up,
+.bi-shield-fill-check {
+  animation: icon-pulse-health 2s infinite;
+}
+
+@keyframes icon-pulse-health {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bg-dark-subtle {
+  background: rgba(26, 31, 58, 0.5) !important;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, #1a1f3a 0%, #0f1327 100%);
+}
+
+.card-footer {
+  background: rgba(15, 19, 39, 0.5) !important;
+}
+
+

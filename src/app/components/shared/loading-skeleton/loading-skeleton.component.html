@@ -1,0 +1,50 @@
+<!-- Skeleton Scheda Statistica -->
+<div *ngIf="type === 'stat'" class="row g-4">
+  <div class="col-md-3" *ngFor="let item of items">
+    <div class="skeleton-stat-card">
+      <div class="skeleton-icon"></div>
+      <div class="skeleton-title"></div>
+      <div class="skeleton-subtitle"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Skeleton Scheda -->
+<div *ngIf="type === 'card'" class="row g-4">
+  <div class="col-md-6" *ngFor="let item of items">
+    <div class="skeleton-card" [style.height]="height">
+      <div class="skeleton-header"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Skeleton Tabella -->
+<div *ngIf="type === 'table'" class="skeleton-table">
+  <div class="skeleton-table-header">
+    <div class="skeleton-th" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+  <div class="skeleton-table-row" *ngFor="let item of items">
+    <div class="skeleton-td" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+</div>
+
+<!-- Skeleton Lista -->
+<div *ngIf="type === 'list'">
+  <div class="skeleton-list-item" *ngFor="let item of items">
+    <div class="skeleton-avatar"></div>
+    <div class="skeleton-content">
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line short"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Skeleton Testo -->
+<div *ngIf="type === 'text'">
+  <div class="skeleton-line" *ngFor="let item of items"></div>
+</div>

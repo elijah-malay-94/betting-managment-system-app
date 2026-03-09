@@ -1,0 +1,161 @@
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.empty-state-icon {
+  margin-bottom: 2rem;
+  animation: iconFloat 3s ease-in-out infinite;
+}
+
+.empty-state-icon i {
+  font-size: 6rem;
+  color: rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+@keyframes iconFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.empty-state:hover .empty-state-icon i {
+  color: rgba(102, 126, 234, 0.5);
+  transform: scale(1.1);
+}
+
+.empty-state-title {
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.empty-state-message {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+
+.empty-state-action {
+  margin-top: 2rem;
+}
+
+.empty-state-action .btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.empty-state-action .btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.empty-state-action .btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.empty-state-action .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+}
+
+/* Type Variations */
+.empty-state-search .empty-state-icon i {
+  color: rgba(13, 202, 240, 0.3);
+}
+
+.empty-state-search:hover .empty-state-icon i {
+  color: rgba(13, 202, 240, 0.5);
+}
+
+.empty-state-error .empty-state-icon i {
+  color: rgba(220, 53, 69, 0.3);
+}
+
+.empty-state-error:hover .empty-state-icon i {
+  color: rgba(220, 53, 69, 0.5);
+}
+
+.empty-state-success .empty-state-icon i {
+  color: rgba(40, 167, 69, 0.3);
+}
+
+.empty-state-success:hover .empty-state-icon i {
+  color: rgba(40, 167, 69, 0.5);
+}
+
+/* Decorative elements */
+.empty-state::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(102, 126, 234, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0.3;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .empty-state {
+    padding: 3rem 1.5rem;
+  }
+
+  .empty-state-icon i {
+    font-size: 4rem;
+  }
+
+  .empty-state-title {
+    font-size: 1.25rem;
+  }
+
+  .empty-state-message {
+    font-size: 0.9rem;
+  }
+}

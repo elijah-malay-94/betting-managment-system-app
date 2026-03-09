@@ -1,0 +1,21 @@
+<!-- Contenitore Notifiche -->
+<div class="toast-container">
+  <div 
+    *ngFor="let toast of toasts$ | async; trackBy: trackByFn"
+    class="toast-item"
+    [ngClass]="getColorClass(toast.type)">
+    <div class="toast-content">
+      <div class="toast-icon">
+        <i [class]="getIcon(toast.type)"></i>
+      </div>
+      <div class="toast-body">
+        <h6 class="toast-title">{{ toast.title }}</h6>
+        <p class="toast-message">{{ toast.message }}</p>
+      </div>
+      <button class="toast-close" (click)="close(toast.id)">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="toast-progress"></div>
+  </div>
+</div>

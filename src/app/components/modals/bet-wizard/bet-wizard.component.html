@@ -1,0 +1,415 @@
+<div class="modal fade" id="betWizardModal" tabindex="-1" aria-labelledby="betWizardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content bg-dark border-primary">
+      <!-- Intestazione -->
+      <div class="modal-header border-primary">
+        <h5 class="modal-title text-white" id="betWizardModalLabel">
+          <i class="bi bi-robot me-2 text-primary"></i>
+          Crea Strategia di Scommesse Automatizzata
+          <span class="badge bg-primary ms-2">Passo {{ currentStep }} di {{ totalSteps }}</span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+      </div>
+
+      <!-- Barra di Avanzamento -->
+      <div class="wizard-progress">
+        <div class="wizard-progress-bar" [style.width.%]="getProgressPercentage()"></div>
+      </div>
+
+      <!-- Corpo -->
+      <div class="modal-body p-4">
+        <!-- Passo 1: Informazioni Base -->
+        <div class="wizard-step" *ngIf="currentStep === 1">
+          <div class="text-center mb-4">
+            <i class="bi bi-info-circle display-1 text-primary mb-3"></i>
+            <h3 class="text-white">Informazioni Strategia</h3>
+            <p class="text-muted">Definisci il nome e il tipo della tua strategia di scommesse</p>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-white fw-bold">
+              <i class="bi bi-pencil me-2"></i>Nome Strategia
+              <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="text" 
+              class="form-control form-control-lg bg-dark text-white border-primary" 
+              [(ngModel)]="strategy.name"
+              placeholder="es. Premier League Oltre 2.5 Goal"
+              [class.border-success]="strategy.name.length > 0"
+              [class.border-danger]="strategy.name.length === 0">
+            <small class="text-muted" *ngIf="strategy.name.length === 0">
+              <i class="bi bi-exclamation-circle me-1"></i>
+              Inserisci un nome per la strategia
+            </small>
+            <small class="text-success" *ngIf="strategy.name.length > 0">
+              <i class="bi bi-check-circle me-1"></i>
+              Nome inserito!
+            </small>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-white fw-bold mb-3">
+              <i class="bi bi-diagram-3 me-2"></i>Tipo di Strategia
+              <span class="text-danger">*</span>
+            </label>
+            
+            <!-- Avviso se nessun tipo selezionato -->
+            <div class="alert alert-warning mb-3" *ngIf="!strategy.type">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Seleziona un tipo di strategia per continuare
+            </div>
+
+            <div class="alert alert-success mb-3" *ngIf="strategy.type">
+              <i class="bi bi-check-circle me-2"></i>
+              Tipo di strategia selezionato: <strong>{{ getStrategyTypeLabel(strategy.type) }}</strong>
+            </div>
+            
+            <div class="row g-3">
+              <div class="col-md-6" *ngFor="let type of strategyTypes">
+                <div 
+                  class="strategy-type-card" 
+                  [class.selected]="strategy.type === type.value"
+                  (click)="selectStrategyType(type.value)">
+                  <i [class]="type.icon + ' display-4 mb-3'"></i>
+                  <h5>{{ type.label }}</h5>
+                  <p class="small text-muted mb-0">{{ type.description }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 2: Configurazione -->
+        <div class="wizard-step" *ngIf="currentStep === 2">
+          <div class="text-center mb-4">
+            <i class="bi bi-sliders display-1 text-info mb-3"></i>
+            <h3 class="text-white">Configurazione Strategia</h3>
+            <p class="text-muted">Imposta i range di quota e le preferenze sportive</p>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-white fw-bold mb-3">
+              <i class="bi bi-trophy me-2"></i>Seleziona Sport
+              <span class="text-danger">*</span>
+            </label>
+
+            <!-- Avviso se nessuno sport selezionato -->
+            <div class="alert alert-warning mb-3" *ngIf="!strategy.sport">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Seleziona uno sport per continuare
+            </div>
+
+            <div class="alert alert-success mb-3" *ngIf="strategy.sport">
+              <i class="bi bi-check-circle me-2"></i>
+              Sport selezionato: <strong>{{ getSportLabel(strategy.sport) }}</strong>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4 col-lg-2" *ngFor="let sport of sports">
+                <div 
+                  class="sport-card text-center" 
+                  [class.selected]="strategy.sport === sport.value"
+                  (click)="selectSport(sport.value)">
+                  <div class="sport-icon">{{ sport.icon }}</div>
+                  <small class="d-block">{{ sport.label }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label class="form-label text-white fw-bold">
+                <i class="bi bi-arrow-down-circle me-2"></i>Quota Minima
+                <span class="text-danger">*</span>
+              </label>
+              <input 
+                type="number" 
+                class="form-control form-control-lg bg-dark text-white border-primary" 
+                [(ngModel)]="strategy.minOdds"
+                step="0.01"
+                min="1.01">
+              <div class="odds-preview mt-2">
+                <small class="text-success">Min: {{ strategy.minOdds }}</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-white fw-bold">
+                <i class="bi bi-arrow-up-circle me-2"></i>Quota Massima
+                <span class="text-danger">*</span>
+              </label>
+              <input 
+                type="number" 
+                class="form-control form-control-lg bg-dark text-white border-primary" 
+                [(ngModel)]="strategy.maxOdds"
+                step="0.01"
+                min="1.01">
+              <div class="odds-preview mt-2">
+                <small class="text-danger">Max: {{ strategy.maxOdds }}</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Messaggio di validazione per le quote -->
+          <div class="alert alert-danger mb-4" *ngIf="strategy.maxOdds <= strategy.minOdds">
+            <i class="bi bi-exclamation-octagon me-2"></i>
+            La quota massima deve essere maggiore della quota minima
+          </div>
+
+          <div class="odds-range-visual mb-4">
+            <div class="range-bar">
+              <div class="range-min" [style.left.%]="(strategy.minOdds / 10) * 100">
+                <div class="range-marker bg-success"></div>
+                <small>{{ strategy.minOdds }}</small>
+              </div>
+              <div class="range-max" [style.left.%]="(strategy.maxOdds / 10) * 100">
+                <div class="range-marker bg-danger"></div>
+                <small>{{ strategy.maxOdds }}</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-white fw-bold mb-3">
+              <i class="bi bi-filter me-2"></i>Campionati (Opzionale)
+            </label>
+            <div class="leagues-container">
+              <button 
+                *ngFor="let league of leagues"
+                type="button"
+                class="btn btn-sm me-2 mb-2"
+                [class.btn-primary]="isLeagueSelected(league)"
+                [class.btn-outline-secondary]="!isLeagueSelected(league)"
+                (click)="toggleLeague(league)">
+                {{ league }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 3: Selezione Conti -->
+        <div class="wizard-step" *ngIf="currentStep === 3">
+          <div class="text-center mb-4">
+            <i class="bi bi-wallet2 display-1 text-success mb-3"></i>
+            <h3 class="text-white">Seleziona Conti</h3>
+            <p class="text-muted">Scegli quali conti scommesse eseguiranno questa strategia</p>
+          </div>
+
+          <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Esecuzione Parallela:</strong> I conti selezionati piazzeranno le scommesse simultaneamente utilizzando i loro IP statici assegnati
+          </div>
+
+          <!-- Avviso se nessun conto selezionato -->
+          <div class="alert alert-warning mb-4" *ngIf="selectedAccountsCount === 0">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Seleziona almeno un conto per continuare
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6" *ngFor="let account of accounts">
+              <div 
+                class="account-select-card" 
+                [class.selected]="account.isSelected"
+                (click)="toggleAccount(account.id)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center mb-2">
+                      <div class="form-check">
+                        <input 
+                          class="form-check-input" 
+                          type="checkbox" 
+                          [checked]="account.isSelected"
+                          (click)="$event.stopPropagation()">
+                      </div>
+                      <h5 class="mb-0 ms-2">{{ account.name }}</h5>
+                      <i class="bi bi-shield-check text-success ms-2"></i>
+                    </div>
+                    <div class="account-details">
+                      <div class="mb-1">
+                        <small class="text-muted">Saldo:</small>
+                        <strong class="ms-2 text-success">${{ account.balance.toFixed(2) }}</strong>
+                      </div>
+                      <div>
+                        <small class="text-muted">IP:</small>
+                        <code class="ms-2">{{ account.ipAddress }}</code>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngIf="account.isSelected" class="selected-badge">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-white fw-bold">
+              <i class="bi bi-cash-coin me-2"></i>Importo Puntata (per conto)
+              <span class="text-danger">*</span>
+            </label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-dark text-white border-primary">$</span>
+              <input 
+                type="number" 
+                class="form-control bg-dark text-white border-primary" 
+                [(ngModel)]="strategy.stake"
+                step="10"
+                min="1">
+            </div>
+            <small class="text-muted">Ogni conto selezionato punterà questo importo</small>
+          </div>
+
+          <div class="stake-summary card bg-primary bg-opacity-10 border-primary">
+            <div class="card-body">
+              <div class="row text-center">
+                <div class="col-4">
+                  <small class="text-muted d-block">Conti</small>
+                  <h4 class="text-primary mb-0">{{ selectedAccountsCount }}</h4>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted d-block">Puntata Totale</small>
+                  <h4 class="text-warning mb-0">${{ totalStake.toFixed(2) }}</h4>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted d-block">Profitto Stimato</small>
+                  <h4 class="text-success mb-0">${{ estimatedProfit.toFixed(2) }}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 4: Riepilogo e Conferma -->
+        <div class="wizard-step" *ngIf="currentStep === 4">
+          <div class="text-center mb-4">
+            <i class="bi bi-check2-circle display-1 text-success mb-3"></i>
+            <h3 class="text-white">Riepilogo e Conferma</h3>
+            <p class="text-muted">Verifica la configurazione della tua strategia prima del lancio</p>
+          </div>
+
+          <div class="review-card mb-3">
+            <h5 class="text-primary mb-3">
+              <i class="bi bi-info-circle me-2"></i>Dettagli Strategia
+            </h5>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <small class="text-muted d-block">Nome</small>
+                <strong class="text-white">{{ strategy.name }}</strong>
+              </div>
+              <div class="col-md-6 mb-3">
+                <small class="text-muted d-block">Tipo</small>
+                <strong class="text-white">{{ getStrategyTypeLabel(strategy.type) }}</strong>
+              </div>
+              <div class="col-md-6 mb-3">
+                <small class="text-muted d-block">Sport</small>
+                <strong class="text-white">{{ getSportLabel(strategy.sport) }}</strong>
+              </div>
+              <div class="col-md-6 mb-3">
+                <small class="text-muted d-block">Range Quote</small>
+                <strong class="text-white">{{ strategy.minOdds }} - {{ strategy.maxOdds }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-card mb-3">
+            <h5 class="text-success mb-3">
+              <i class="bi bi-wallet2 me-2"></i>Piano di Esecuzione
+            </h5>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <small class="text-muted d-block">Conti Selezionati</small>
+                <strong class="text-white">{{ selectedAccountsCount }}</strong>
+              </div>
+              <div class="col-md-4 mb-3">
+                <small class="text-muted d-block">Puntata per Conto</small>
+                <strong class="text-white">${{ strategy.stake }}</strong>
+              </div>
+              <div class="col-md-4 mb-3">
+                <small class="text-muted d-block">Investimento Totale</small>
+                <strong class="text-warning">${{ totalStake.toFixed(2) }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-card mb-3">
+            <h5 class="text-info mb-3">
+              <i class="bi bi-hdd-network me-2"></i>Configurazione di Rete
+            </h5>
+            <div class="account-ips">
+              <div class="ip-assignment mb-2" *ngFor="let account of accounts">
+                <div *ngIf="account.isSelected" class="d-flex justify-content-between align-items-center">
+                  <span class="text-white">{{ account.name }}</span>
+                  <code class="text-info">{{ account.ipAddress }}</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Importante:</strong> Questa strategia inizierà l'esecuzione immediatamente dopo la creazione. Assicurati che tutte le impostazioni siano corrette.
+          </div>
+        </div>
+      </div>
+
+      <!-- Piè di Pagina -->
+      <div class="modal-footer border-primary">
+        <button 
+          type="button" 
+          class="btn btn-secondary" 
+          *ngIf="currentStep > 1"
+          (click)="previousStep()">
+          <i class="bi bi-arrow-left me-2"></i>Precedente
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary" 
+          data-bs-dismiss="modal">
+          Annulla
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          *ngIf="currentStep < totalSteps"
+          [disabled]="(currentStep === 1 && !isStep1Valid) || 
+                     (currentStep === 2 && !isStep2Valid) || 
+                     (currentStep === 3 && !isStep3Valid)"
+          (click)="nextStep()">
+          Avanti
+          <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+
+        <!-- Feedback di validazione -->
+        <div class="w-100 mt-2" *ngIf="currentStep === 1 && !isStep1Valid">
+          <small class="text-warning d-block text-center">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Inserisci un nome e seleziona un tipo di strategia
+          </small>
+        </div>
+        <div class="w-100 mt-2" *ngIf="currentStep === 2 && !isStep2Valid">
+          <small class="text-warning d-block text-center">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Seleziona uno sport e assicurati che la quota massima sia maggiore della minima
+          </small>
+        </div>
+        <div class="w-100 mt-2" *ngIf="currentStep === 3 && !isStep3Valid">
+          <small class="text-warning d-block text-center">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Seleziona almeno un conto e imposta l'importo della puntata
+          </small>
+        </div>
+        
+        <button 
+          type="button" 
+          class="btn btn-success" 
+          *ngIf="currentStep === totalSteps"
+          (click)="createStrategy()">
+          <i class="bi bi-check-circle me-2"></i>Crea Strategia
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
